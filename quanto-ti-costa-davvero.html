@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Quanto Ti Costa Davvero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3f0; --surface:#ffffff; --surface2:#e3ece6; --ink:#0e211a; --muted:#52665c;
+    --line:#cfddd3; --accent:#0b7a5c; --accent-ink:#ffffff; --coral:#e94f2e; --sun:#f5b921;
+    --receipt:#fffdf4; --receipt-ink:#1c241f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b1410; --surface:#14201a; --surface2:#1b2b22; --ink:#eef5f0; --muted:#a7bcb0;
+      --line:#2a3d33; --accent:#2fbf8f; --accent-ink:#06231a; --coral:#ff7a5c; --sun:#ffc94d;
+      --receipt:#f7f2df; --receipt-ink:#1c241f; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+  button,input{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+  header{padding:40px 0 4px;text-align:center}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:1.02;letter-spacing:-.02em;
+    font-size:clamp(2.2rem,6vw,3.8rem);margin:0 auto 12px;max-width:16ch}
+  h1 .hl{color:var(--coral)}
+  .lede{font-size:1.08rem;color:var(--muted);max-width:52ch;margin:0 auto}
+  .lede strong{color:var(--ink)}
+  .steps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:20px 0 0;padding:0;list-style:none}
+  .steps li{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);
+    border-radius:999px;padding:7px 14px 7px 8px;font-weight:600;font-size:.92rem}
+  .steps .n{width:24px;height:24px;border-radius:50%;background:var(--sun);color:#3a2a00;flex:none;
+    display:grid;place-items:center;font-weight:800;font-size:.85rem}
+
+  /* calculator: the whole point, immediately usable */
+  .calc{display:grid;grid-template-columns:1fr .92fr;gap:24px;align-items:start;padding:30px 0 6px}
+  @media(max-width:820px){.calc{grid-template-columns:1fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px}
+  .panel h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.45rem;margin:0 0 4px}
+  .hint{color:var(--muted);margin:0 0 18px;font-size:.96rem}
+  .picker-lab{display:flex;align-items:center;gap:8px;font-weight:700;margin:0 0 10px}
+  .picker-tag{background:var(--sun);color:#3a2a00;border-radius:999px;padding:2px 10px;
+    font-size:.82rem;font-weight:800;flex:none}
+  .picker-tag.alt{background:var(--accent);color:var(--accent-ink)}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+  @media(max-width:560px){.cats{grid-template-columns:repeat(2,1fr)}}
+  .cat{min-height:58px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);
+    background:var(--surface2);text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .cat-name{font-weight:700;font-size:.93rem;line-height:1.25}
+  .cat-count{color:var(--muted);font-size:.8rem}
+  .cat[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .cat[aria-pressed="true"] .cat-count{color:var(--bg);opacity:.72}
+  .presets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:6px}
+  .chip{position:relative;min-height:66px;padding:10px 34px 10px 12px;border-radius:14px;
+    border:1.5px solid var(--line);background:transparent;text-align:left;
+    display:flex;flex-direction:column;justify-content:center;gap:2px}
+  .chip-name{font-weight:600;font-size:.94rem;line-height:1.3}
+  .chip-meta{color:var(--muted);font-size:.82rem;font-family:"IBM Plex Mono",monospace}
+  .chip-check{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;
+    background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;
+    font-size:.75rem;font-weight:800;opacity:0}
+  .chip[aria-pressed="true"]{border-color:var(--accent);background:var(--surface2);
+    box-shadow:inset 0 0 0 1px var(--accent)}
+  .chip[aria-pressed="true"] .chip-check{opacity:1}
+  .cat:focus-visible,.chip:focus-visible,.surprise:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+  .or-divider{display:flex;align-items:center;gap:12px;color:var(--muted);
+    font-size:.88rem;font-weight:600;margin:18px 0}
+  .or-divider::before,.or-divider::after{content:"";flex:1;border-top:1px solid var(--line)}
+  .field{margin-bottom:20px}
+  .field label,.field .lab{display:block;font-weight:700;margin-bottom:8px}
+  .field .sub{font-weight:400;color:var(--muted);font-size:.88rem;display:block;margin-top:2px}
+  input[type="text"],input[type="number"]{width:100%;min-height:52px;padding:10px 14px;border:1.5px solid var(--line);
+    border-radius:12px;background:var(--bg);font-weight:600;font-size:1.05rem}
+  .money{position:relative}
+  .money input{padding-right:64px;font-family:"IBM Plex Mono",monospace}
+  .money span{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-weight:700;color:var(--muted);pointer-events:none}
+  .freq{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  @media(max-width:560px){.freq{grid-template-columns:repeat(3,1fr)}}
+  .freq button{min-height:48px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font-weight:600;font-size:.88rem;line-height:1.25}
+  .freq button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  details.advanced{border-top:1px solid var(--line);padding-top:14px}
+  details.advanced summary{font-weight:700;cursor:pointer;min-height:32px}
+  details.advanced .freq{margin-top:12px}
+
+  /* receipt */
+  .receipt{background:var(--receipt);color:var(--receipt-ink);border-radius:6px 6px 0 0;padding:26px 24px 32px;
+    font-family:"IBM Plex Mono",monospace;position:relative;border:1px solid var(--line);border-bottom:0;scroll-margin-top:14px}
+  .receipt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;
+    background:linear-gradient(-45deg,transparent 8px,var(--receipt) 0) 0 0/16px 16px repeat-x,
+               linear-gradient(45deg,transparent 8px,var(--receipt) 0) 8px 0/16px 16px repeat-x}
+  .r-head{text-align:center;border-bottom:2px dashed #b9b29a;padding-bottom:14px;margin-bottom:14px}
+  .r-head .t{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.2rem;letter-spacing:.04em}
+  .r-head .s{font-size:.8rem;color:#6b6650;margin-top:2px}
+  .r-row{display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:.95rem}
+  .r-row .v{font-weight:600;text-align:right}
+  .r-row.big{font-size:1.1rem;border-top:2px dashed #b9b29a;border-bottom:2px dashed #b9b29a;margin:10px 0;padding:12px 0}
+  .r-row.big .v{color:#c23c1d;font-size:1.35rem}
+  .r-verdict{margin-top:16px;background:#f3ecd2;border-radius:10px;padding:14px 16px;font-family:"Public Sans",sans-serif;font-size:.98rem}
+  .r-verdict strong{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:1.08rem;margin-bottom:2px}
+  .copy-btn{margin-top:26px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--coral);color:#fff;font-weight:700;font-size:1rem}
+  .copy-note{text-align:center;color:var(--muted);font-size:.88rem;min-height:1.4em;margin:8px 0 0}
+  .surprise{grid-column:1/-1;min-height:52px;padding:10px 14px;border-radius:14px;
+    border:1.5px dashed var(--coral);background:transparent;color:var(--coral);text-align:left;
+    display:flex;flex-direction:column;justify-content:center;gap:1px}
+  .surprise .chip-name{font-weight:800}
+  .surprise .chip-meta{color:var(--coral);opacity:.85;font-family:inherit}
+  .explore{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 24px}
+  .explore h3{font-family:"Bricolage Grotesque",sans-serif;font-size:1.25rem;margin:0 0 4px}
+  .explore .hint{margin-bottom:14px}
+  .scenario{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .scenario button{min-height:48px;padding:8px 4px;border-radius:12px;border:1.5px solid var(--line);
+    background:transparent;font-weight:600;font-size:.9rem;line-height:1.25}
+  .scenario button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  .scenario-out{margin:14px 0 0;font-size:1.02rem}
+  .scenario-out strong{color:var(--accent)}
+  .fact{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+  .fact .tag{font-weight:800;font-size:.82rem;letter-spacing:.06em;text-transform:uppercase;color:var(--coral)}
+  .fact p{margin:6px 0 12px;font-size:1.05rem}
+  .fact p strong{color:var(--accent)}
+  .fact button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);
+    background:var(--bg);font-weight:700}
+
+
+  /* secondary sections, collapsed so the first screen stays simple */
+  .more{margin-top:26px;display:grid;gap:12px}
+  details.section{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:6px 22px}
+  details.section summary{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.3rem;
+    cursor:pointer;padding:16px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
+  details.section summary::-webkit-details-marker{display:none}
+  details.section summary::after{content:"+";font-size:1.5rem;color:var(--accent);flex:none}
+  details.section[open] summary::after{content:"–"}
+  details.section .body{padding-bottom:22px}
+  .bars{display:grid;gap:14px;margin-top:18px}
+  .bar-row{display:grid;grid-template-columns:158px 1fr 110px;gap:14px;align-items:center}
+  @media(max-width:560px){.bar-row{grid-template-columns:112px 1fr 86px;gap:10px}}
+  .bar-row .lab{font-weight:700}
+  .bar-track{height:24px;background:var(--surface2);border-radius:8px;overflow:hidden}
+  .bar-fill{height:100%;background:var(--accent);border-radius:8px;transition:width .4s ease;min-width:3px}
+  .bar-row .amt{font-family:"IBM Plex Mono",monospace;font-weight:600;text-align:right}
+  .equiv{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+  @media(max-width:820px){.equiv{grid-template-columns:repeat(2,1fr)}}
+  .eq{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:18px}
+  .eq .n{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.9rem;line-height:1.05;color:var(--accent);overflow-wrap:anywhere}
+  .eq .d{color:var(--muted);margin-top:6px;font-size:.93rem}
+  .world-h{font-family:"Bricolage Grotesque",sans-serif;font-size:1.15rem;margin:24px 0 0}
+  .world-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+  @media(max-width:820px){.world-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:560px){.world-grid{grid-template-columns:repeat(2,1fr)}}
+  .curr{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px}
+  .curr .flag{font-size:1.7rem;line-height:1}
+  .curr .amt{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:1.02rem;margin-top:8px;overflow-wrap:anywhere}
+  .curr .d{color:var(--muted);font-size:.86rem;margin-top:2px}
+
+  .subs{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;align-items:start;margin-top:18px}
+  @media(max-width:820px){.subs{grid-template-columns:1fr}}
+  .sub-list{display:grid;gap:10px}
+  .sub-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;min-height:56px;padding:10px 14px;
+    border:1.5px solid var(--line);border-radius:14px;background:var(--bg)}
+  .sub-item .name{flex:1;font-weight:600}
+  .sub-item .name small{display:block;font-weight:400;color:var(--muted)}
+  .sub-item .price{font-family:"IBM Plex Mono",monospace;font-weight:600;white-space:nowrap}
+  .sub-item .toggle{width:46px;height:26px;border-radius:999px;background:var(--surface2);position:relative;flex:none}
+  .sub-item .toggle::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.25);transition:left .2s}
+  .sub-item[aria-pressed="true"]{border-color:var(--accent)}
+  .sub-item[aria-pressed="true"] .toggle{background:var(--accent)}
+  .sub-item[aria-pressed="true"] .toggle::after{left:23px}
+  .sub-total{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px}
+  .sub-total .lab{opacity:.75;font-weight:600}
+  .sub-total .amount{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.05;margin:4px 0}
+  .sub-total .amount span{font-size:1.05rem;font-weight:700;opacity:.7}
+  .sub-total p{margin:10px 0 0;opacity:.88}
+
+
+  /* mobile summary bar: annual cost + work hours, tap to jump to the receipt */
+  .summary-bar{display:none}
+  @media(max-width:820px){
+    body{padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+    .summary-bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:50;
+      align-items:center;gap:14px;min-height:64px;width:100%;
+      padding:10px 18px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      border:0;border-top:1px solid var(--line);background:var(--ink);color:var(--bg);
+      text-align:left;box-shadow:0 -6px 24px rgba(0,0,0,.18)}
+    .summary-bar:focus-visible{outline:3px solid var(--sun);outline-offset:-3px}
+    .sb-values{display:flex;flex-wrap:wrap;gap:2px 18px;flex:1;min-width:0}
+    .sb-item{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+    .sb-item strong{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:1.3rem;line-height:1.15}
+    .sb-lab{opacity:.75;font-size:.88rem;font-weight:600}
+    .sb-cta{flex:none;display:flex;align-items:center;gap:6px;font-weight:700;
+      background:var(--sun);color:#3a2a00;border-radius:999px;padding:9px 14px}
+  }
+
+  footer{padding:40px 0 44px;color:var(--muted);font-size:.9rem;max-width:72ch;margin:0 auto}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Non costa 3&nbsp;€. Costa <span class="hl">ore della tua vita</span>.</h1>
+    <p class="lede">Una spesa piccola, ripetuta, diventa grande. Scopri quanto ti costa davvero <strong>in un anno</strong> e <strong>in ore di lavoro</strong>.</p>
+    <ol class="steps">
+      <li><span class="n">1</span> Scegli una spesa</li>
+      <li><span class="n">2</span> Leggi lo scontrino</li>
+      <li><span class="n">3</span> Esplora le curiosità</li>
+    </ol>
+  </header>
+
+  <main>
+    <section class="calc" aria-label="Calcolatore del costo vero">
+      <div class="panel">
+        <h2>La tua spesa</h2>
+        <p class="hint">Due tocchi e lo scontrino è pronto: prima il tipo di spesa, poi la spesa precisa. Se non trovi la tua, scrivila sotto.</p>
+        <p class="picker-lab"><span class="picker-tag">Categoria</span> Che tipo di spesa?</p>
+        <div class="cats" id="cats" role="group" aria-label="Categorie di spesa"></div>
+        <p class="picker-lab"><span class="picker-tag alt">Esempio</span> <span id="presetLabel">Tocca una spesa precisa</span></p>
+        <div class="presets" id="presets" role="group" aria-label="Esempi pronti"></div>
+        <div class="or-divider" aria-hidden="true"><span>oppure scrivi la tua spesa</span></div>
+
+        <div class="field">
+          <label for="name">Cosa stai comprando?</label>
+          <input type="text" id="name" value="Caffè al bar" maxlength="40" autocomplete="off">
+        </div>
+
+        <div class="field">
+          <label for="price">Quanto costa ogni volta?</label>
+          <div class="money"><input type="number" id="price" min="0" step="0.5" value="1.5" inputmode="decimal"><span aria-hidden="true">€</span></div>
+        </div>
+
+        <div class="field">
+          <span class="lab" id="freqLabel">Ogni quanto?</span>
+          <div class="freq" id="freq" role="group" aria-labelledby="freqLabel">
+            <button type="button" data-freq="once" aria-pressed="false">Una volta sola</button>
+            <button type="button" data-freq="daily" aria-pressed="true">Ogni giorno</button>
+            <button type="button" data-freq="workdays" aria-pressed="false">Giorni lavorativi</button>
+            <button type="button" data-freq="weekly" aria-pressed="false">Ogni settimana</button>
+            <button type="button" data-freq="monthly" aria-pressed="false">Ogni mese</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="wage">Quanto vale un'ora del tuo tempo?
+            <span class="sub">Il tuo guadagno netto all'ora. Non lo sai? Stipendio mensile diviso 160. Se studi, lascia 10&nbsp;€.</span>
+          </label>
+          <div class="money"><input type="number" id="wage" min="1" step="0.5" value="10" inputmode="decimal"><span aria-hidden="true">€/ora</span></div>
+        </div>
+
+        <details class="advanced">
+          <summary>IVA inclusa nel prezzo</summary>
+          <p class="hint" style="margin:10px 0 0">Bar e ristoranti di solito 10%, quasi tutto il resto 22%, alimentari di base 4%.</p>
+          <div class="freq" id="vat" role="group" aria-label="Aliquota IVA">
+            <button type="button" data-vat="0" aria-pressed="false">0% esente</button>
+            <button type="button" data-vat="4" aria-pressed="false">4%</button>
+            <button type="button" data-vat="5" aria-pressed="false">5%</button>
+            <button type="button" data-vat="10" aria-pressed="true">10%</button>
+            <button type="button" data-vat="22" aria-pressed="false">22%</button>
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <div class="receipt" id="receipt" aria-live="polite">
+          <div class="r-head">
+            <div class="t">SCONTRINO DELLA TUA VITA</div>
+            <div class="s" id="rSub">—</div>
+          </div>
+          <div class="r-row"><span>Ogni volta</span><span class="v" id="rEach">—</span></div>
+          <div class="r-row"><span id="rVatLab">di cui IVA</span><span class="v" id="rVat">—</span></div>
+          <div class="r-row"><span>Prezzo senza IVA</span><span class="v" id="rNet">—</span></div>
+          <div class="r-row"><span>Volte in un anno</span><span class="v" id="rTimes">—</span></div>
+          <div class="r-row big"><span>In un anno</span><span class="v" id="rYear">—</span></div>
+          <div class="r-row"><span>Ore di lavoro / anno</span><span class="v" id="rHours">—</span></div>
+          <div class="r-row"><span>Giornate di lavoro / anno</span><span class="v" id="rDays">—</span></div>
+          <div class="r-row"><span>In 10 anni</span><span class="v" id="r10">—</span></div>
+          <div class="r-row"><span>Se li investissi* per 10 anni</span><span class="v" id="rInv">—</span></div>
+          <div class="r-verdict"><strong id="rVerdictTitle">—</strong><span id="rVerdict">—</span></div>
+        </div>
+        <button type="button" class="copy-btn" id="copyBtn">Copia il mio scontrino</button>
+        <p class="copy-note" id="copyNote" role="status"></p>
+
+        <div class="explore">
+          <h3>E se cambiassi di poco?</h3>
+          <p class="hint" id="scenarioHint">Prova: piccoli tagli, grandi differenze.</p>
+          <div class="scenario" id="scenario" role="group" aria-label="Prova un cambiamento">
+            <button type="button" data-cut="0" aria-pressed="true">Così com'è</button>
+            <button type="button" data-cut="0.25" aria-pressed="false">Un quarto in meno</button>
+            <button type="button" data-cut="0.5" aria-pressed="false">La metà</button>
+          </div>
+          <p class="scenario-out" id="scenarioOut" aria-live="polite"></p>
+
+          <div class="fact">
+            <span class="tag">Lo sapevi?</span>
+            <p id="factText" aria-live="polite"></p>
+            <button type="button" id="factBtn">Un'altra curiosità</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="more">
+      <details class="section">
+        <summary>Guarda come cresce nel tempo</summary>
+        <div class="body">
+          <p class="hint" style="margin-bottom:0">La stessa spesa, lasciata andare da sola. È così che 1,50&nbsp;€ diventano una vacanza. Gli equivalenti qui sotto usano prezzi indicativi.</p>
+          <div class="bars" id="bars"></div>
+          <div class="equiv" id="equiv"></div>
+        </div>
+      </details>
+
+      <details class="section">
+        <summary>E nel resto del mondo?</summary>
+        <div class="body">
+          <p class="hint" style="margin-bottom:0">La stessa spesa di un anno, in altre valute e in ore di lavoro in altri Paesi. Cambi e paghe orarie sono <strong>stime indicative arrotondate</strong>, per farsi un'idea: non sono dati in tempo reale. Il punto è il potere d'acquisto — la stessa cifra pesa molto diversamente a seconda di dove vivi e quanto guadagni.</p>
+          <h3 class="world-h">La tua spesa di un anno, in altre monete</h3>
+          <div class="world-grid" id="worldCurr"></div>
+          <h3 class="world-h">E in ore di lavoro, Paese per Paese</h3>
+          <div class="bars" id="worldHours"></div>
+          <p class="hint" id="worldNote" style="margin:16px 0 0"></p>
+        </div>
+      </details>
+
+      <details class="section">
+        <summary>Gli abbonamenti che hai dimenticato</summary>
+        <div class="body">
+          <p class="hint" style="margin-bottom:0">Accendi quelli che paghi davvero. I prezzi sono indicativi, quelli tipici in Italia: il totale ti dice quanto esce ogni mese senza che tu te ne accorga.</p>
+          <div class="subs">
+            <div class="sub-list" id="subList"></div>
+            <div class="sub-total" aria-live="polite">
+              <div class="lab">I tuoi abbonamenti costano</div>
+              <div class="amount" id="subMonth">0&nbsp;€<span> / mese</span></div>
+              <p id="subYear">Accendine qualcuno per vedere il totale.</p>
+              <p id="subHours"></p>
+            </div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>* «Se li investissi» è un'ipotesi illustrativa: rendimento medio del 5% annuo, senza tasse né costi, non una promessa né un consiglio finanziario. I mercati salgono e scendono. Lo scopo di questa pagina non è farti smettere di spendere: è farti spendere sapendo quanto costa davvero — in euro e in ore.</p>
+  </footer>
+</div>
+
+<button type="button" class="summary-bar" id="summaryBar">
+  <span class="sb-values">
+    <span class="sb-item"><strong id="barYear">—</strong><span class="sb-lab">in un anno</span></span>
+    <span class="sb-item"><strong id="barHours">—</strong><span class="sb-lab">di lavoro/anno</span></span>
+  </span>
+  <span class="sb-cta" aria-hidden="true">Scontrino ↓</span>
+</button>
+
+<script>
+(function(){
+  "use strict";
+  var FREQ = { once:1, daily:365, workdays:260, weekly:52, monthly:12 };
+  var FREQ_LABEL = { once:"una volta sola", daily:"ogni giorno", workdays:"nei giorni lavorativi", weekly:"ogni settimana", monthly:"ogni mese" };
+  var CATS = [
+    {id:"bar", label:"Bar e cibo"},
+    {id:"trasporti", label:"Trasporti"},
+    {id:"svago", label:"Svago e abbonamenti"},
+    {id:"casa", label:"Casa e bollette"},
+    {id:"benessere", label:"Benessere"},
+    {id:"shopping", label:"Shopping"}
+  ];
+  var PRESETS = [
+    {name:"Caffè al bar", price:1.5, freq:"daily", vat:10, cat:"bar"},
+    {name:"Colazione al bar", price:4, freq:"daily", vat:10, cat:"bar"},
+    {name:"Panino in pausa pranzo", price:7, freq:"workdays", vat:10, cat:"bar"},
+    {name:"Pranzo fuori", price:15, freq:"workdays", vat:10, cat:"bar"},
+    {name:"Aperitivo", price:12, freq:"weekly", vat:10, cat:"bar"},
+    {name:"Delivery a domicilio", price:18, freq:"weekly", vat:10, cat:"bar"},
+    {name:"Cena sushi", price:30, freq:"weekly", vat:10, cat:"bar"},
+    {name:"Gelato", price:3.5, freq:"weekly", vat:10, cat:"bar"},
+    {name:"Bubble tea", price:6, freq:"weekly", vat:10, cat:"bar"},
+    {name:"Snack alla macchinetta", price:1.2, freq:"workdays", vat:10, cat:"bar"},
+    {name:"Parcheggio in centro", price:3, freq:"daily", vat:22, cat:"trasporti"},
+    {name:"Taxi per tornare a casa", price:15, freq:"weekly", vat:10, cat:"trasporti"},
+    {name:"Abbonamento mezzi pubblici", price:35, freq:"monthly", vat:10, cat:"trasporti"},
+    {name:"Pieno di benzina", price:60, freq:"monthly", vat:22, cat:"trasporti"},
+    {name:"Monopattino o bici in sharing", price:5, freq:"weekly", vat:22, cat:"trasporti"},
+    {name:"Pedaggi autostradali", price:20, freq:"monthly", vat:22, cat:"trasporti"},
+    {name:"Streaming video", price:13, freq:"monthly", vat:22, cat:"svago"},
+    {name:"Musica in abbonamento", price:11, freq:"monthly", vat:22, cat:"svago"},
+    {name:"Biglietto del cinema", price:9, freq:"weekly", vat:10, cat:"svago"},
+    {name:"Pass gaming mensile", price:15, freq:"monthly", vat:22, cat:"svago"},
+    {name:"Gioco o app a pagamento", price:5, freq:"monthly", vat:22, cat:"svago"},
+    {name:"Concerto o partita", price:60, freq:"once", vat:10, cat:"svago"},
+    {name:"Libro nuovo", price:18, freq:"monthly", vat:4, cat:"svago"},
+    {name:"Bolletta in più dimenticata", price:20, freq:"monthly", vat:22, cat:"casa"},
+    {name:"Cloud e foto extra", price:3, freq:"monthly", vat:22, cat:"casa"},
+    {name:"Software e app pro", price:12, freq:"monthly", vat:22, cat:"casa"},
+    {name:"Consegne e spedizioni", price:6, freq:"monthly", vat:22, cat:"casa"},
+    {name:"Giornale o riviste online", price:10, freq:"monthly", vat:4, cat:"casa"},
+    {name:"Detersivi e casa extra", price:15, freq:"monthly", vat:22, cat:"casa"},
+    {name:"Palestra", price:40, freq:"monthly", vat:22, cat:"benessere"},
+    {name:"Sigarette", price:6, freq:"daily", vat:22, cat:"benessere"},
+    {name:"App fitness o meditazione", price:10, freq:"monthly", vat:22, cat:"benessere"},
+    {name:"Parrucchiere o barbiere", price:25, freq:"monthly", vat:22, cat:"benessere"},
+    {name:"Massaggio o trattamento", price:50, freq:"monthly", vat:22, cat:"benessere"},
+    {name:"Sneakers nuove", price:140, freq:"once", vat:22, cat:"shopping"},
+    {name:"Smartphone nuovo", price:900, freq:"once", vat:22, cat:"shopping"},
+    {name:"Vestiti nuovi", price:80, freq:"monthly", vat:22, cat:"shopping"},
+    {name:"Auricolari wireless", price:120, freq:"once", vat:22, cat:"shopping"},
+    {name:"Zaino o borsa", price:90, freq:"once", vat:22, cat:"shopping"},
+    {name:"Orologio o accessorio", price:250, freq:"once", vat:22, cat:"shopping"}
+  ];
+  var state = { name:"Caffè al bar", price:1.5, freq:"daily", wage:10, vat:10 };
+
+  var $ = function(id){ return document.getElementById(id); };
+  var eur = new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:0});
+  var eur2 = new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",minimumFractionDigits:2,maximumFractionDigits:2});
+  var num = new Intl.NumberFormat("it-IT",{maximumFractionDigits:0});
+  var num1 = new Intl.NumberFormat("it-IT",{maximumFractionDigits:1});
+
+  var presetsEl = $("presets"), catsEl = $("cats");
+  var activeCat = "bar", activePreset = "Caffè al bar";
+  function pool(){
+    return PRESETS.filter(function(p){ return p.cat===activeCat; });
+  }
+  function applyPreset(p){
+    state.name=p.name; state.price=p.price; state.freq=p.freq; state.vat=p.vat;
+    activePreset=p.name;
+    $("name").value=p.name; $("price").value=p.price;
+    syncFreqButtons(); syncVatButtons(); renderPresets(); render();
+  }
+  function renderPresets(){
+    var catLabel=(CATS.filter(function(c){ return c.id===activeCat; })[0]||{}).label||"";
+    $("presetLabel").textContent="tocca una spesa di \u00ab"+catLabel+"\u00bb";
+    presetsEl.innerHTML="";
+    pool().forEach(function(p){
+      var b=document.createElement("button");
+      b.type="button"; b.className="chip";
+      b.setAttribute("aria-pressed", p.name===activePreset ? "true":"false");
+      var nm=document.createElement("span"); nm.className="chip-name"; nm.textContent=p.name;
+      var meta=document.createElement("span"); meta.className="chip-meta";
+      meta.textContent=eur2.format(p.price)+" \u00b7 "+FREQ_LABEL[p.freq];
+      var check=document.createElement("span"); check.className="chip-check";
+      check.setAttribute("aria-hidden","true"); check.textContent="\u2713";
+      b.appendChild(nm); b.appendChild(meta); b.appendChild(check);
+      b.addEventListener("click",function(){ applyPreset(p); });
+      presetsEl.appendChild(b);
+    });
+    var s=document.createElement("button");
+    s.type="button"; s.className="surprise";
+    var sn=document.createElement("span"); sn.className="chip-name"; sn.textContent="Sorprendimi";
+    var sm=document.createElement("span"); sm.className="chip-meta";
+    sm.textContent="un esempio a caso in questa categoria";
+    s.appendChild(sn); s.appendChild(sm);
+    s.addEventListener("click",function(){
+      var list=pool().filter(function(p){ return p.name!==state.name; });
+      applyPreset(list[Math.floor(Math.random()*list.length)]);
+    });
+    presetsEl.appendChild(s);
+  }
+  CATS.forEach(function(c){
+    var b=document.createElement("button");
+    b.type="button"; b.className="cat";
+    b.setAttribute("aria-pressed", c.id===activeCat ? "true":"false");
+    var nm=document.createElement("span"); nm.className="cat-name"; nm.textContent=c.label;
+    var ct=document.createElement("span"); ct.className="cat-count";
+    ct.textContent=PRESETS.filter(function(p){ return p.cat===c.id; }).length+" esempi";
+    b.appendChild(nm); b.appendChild(ct);
+    b.addEventListener("click",function(){
+      if(c.id===activeCat) return;
+      activeCat=c.id;
+      Array.prototype.forEach.call(catsEl.children,function(x,i){
+        x.setAttribute("aria-pressed", CATS[i].id===activeCat ? "true":"false");
+      });
+      var first=pool()[0];
+      if(first) applyPreset(first); else renderPresets();
+    });
+    catsEl.appendChild(b);
+  });
+  renderPresets();
+  function syncPresetButtons(active){
+    if(!active) activePreset=null;
+    renderPresets();
+  }
+  function syncFreqButtons(){
+    Array.prototype.forEach.call($("freq").children,function(c){
+      c.setAttribute("aria-pressed", c.dataset.freq===state.freq ? "true":"false");
+    });
+  }
+  Array.prototype.forEach.call($("freq").children,function(c){
+    c.addEventListener("click",function(){ state.freq=c.dataset.freq; syncFreqButtons(); render(); });
+  });
+  function syncVatButtons(){
+    Array.prototype.forEach.call($("vat").children,function(c){
+      c.setAttribute("aria-pressed", parseFloat(c.dataset.vat)===state.vat ? "true":"false");
+    });
+  }
+  Array.prototype.forEach.call($("vat").children,function(c){
+    c.addEventListener("click",function(){ state.vat=parseFloat(c.dataset.vat); syncVatButtons(); render(); });
+  });
+  $("name").addEventListener("input",function(e){ state.name=e.target.value.trim()||"Questa spesa"; syncPresetButtons(null); render(); });
+  $("price").addEventListener("input",function(e){
+    var v=parseFloat(String(e.target.value).replace(",","."));
+    if(isFinite(v) && v>=0){ state.price=v; syncPresetButtons(null); render(); }
+  });
+  $("wage").addEventListener("input",function(e){
+    var v=parseFloat(String(e.target.value).replace(",","."));
+    if(isFinite(v) && v>0){ state.wage=v; render(); }
+  });
+
+  function calc(){
+    var perYear = FREQ[state.freq];
+    var annual = state.price * perYear;
+    var once = state.freq==="once";
+    var spend10 = once ? state.price : annual*10;
+    var invested10 = once ? state.price*Math.pow(1.05,10)
+                          : annual*((Math.pow(1.05,10)-1)/0.05);
+    return { perYear:perYear, annual:annual, once:once, spend10:spend10,
+             invested10:invested10, hours:annual/state.wage };
+  }
+
+  function verdict(c){
+    if(c.once){
+      var h = state.price/state.wage;
+      if(h<8) return ["Meno di una giornata di lavoro","Se ti serve o ti rende felice, è una spesa leggera: "+num1.format(h)+" ore di lavoro e via."];
+      if(h<40) return ["Quasi una settimana di lavoro","Sono "+num1.format(h/8)+" giornate di lavoro. Vale la pena se lo userai spesso e a lungo."];
+      return ["Più di una settimana di lavoro","Sono "+num.format(h)+" ore, cioè "+num1.format(h/8)+" giornate intere. Dormici sopra una notte: se domani lo vuoi ancora, è un sì più solido."];
+    }
+    if(c.hours<10) return ["Piccola, ma non gratis","Meno di 10 ore di lavoro l'anno. Se ti dà piacere vero, tienila senza sensi di colpa."];
+    if(c.hours<40) return ["Circa una settimana di lavoro l'anno","Non è la singola spesa, è la ripetizione. Chiediti: la sceglierei ancora, sapendo che costa una settimana?"];
+    if(c.hours<80) return ["Una settimana e mezza di lavoro l'anno","Sembra poco ogni volta, ma in un anno sono "+num.format(c.hours)+" ore. Se ti dà piacere vero, tienila; altrimenti qui recuperi tempo e soldi."];
+    if(c.hours<160) return ["Due-tre settimane di lavoro l'anno","Questa abitudine si prende una fetta vera del tuo anno. Magari dimezzarla basta per liberare soldi e tempo."];
+    return ["Più di un mese di lavoro l'anno","È una delle tue spese più grandi, anche se ogni volta sembra piccola. Qui c'è il margine più grande per cambiare qualcosa."];
+  }
+
+  function render(){
+    var c = calc();
+    $("rSub").textContent = state.name+" · "+FREQ_LABEL[state.freq];
+    $("rEach").textContent = eur2.format(state.price);
+    var netEach = state.price/(1+state.vat/100);
+    $("rVatLab").textContent = "di cui IVA "+state.vat+"%";
+    $("rVat").textContent = eur2.format(state.price-netEach)+
+      (c.once ? "" : "  ("+eur.format((state.price-netEach)*c.perYear)+"/anno)");
+    $("rNet").textContent = eur2.format(netEach);
+    $("rTimes").textContent = c.once ? "1 (una tantum)" : num.format(c.perYear);
+    $("rYear").textContent = eur.format(c.annual);
+    $("rHours").textContent = num.format(c.hours)+" ore";
+    $("barYear").textContent = eur.format(c.annual);
+    $("barHours").textContent = num.format(c.hours)+" ore";
+    $("rDays").textContent = num1.format(c.hours/8)+" giornate";
+    $("r10").textContent = eur.format(c.spend10);
+    $("rInv").textContent = eur.format(c.invested10);
+    var v = verdict(c);
+    $("rVerdictTitle").textContent = v[0];
+    $("rVerdict").textContent = v[1];
+
+    var years=[1,5,10,20];
+    var amounts=years.map(function(y){ return c.once? state.price : c.annual*y; });
+    var max=Math.max.apply(null,amounts.concat([1]));
+    $("bars").innerHTML = years.map(function(y,i){
+      var pct=Math.max(1.5, amounts[i]/max*100);
+      return '<div class="bar-row"><span class="lab">'+(y===1?"1 anno":y+" anni")+'</span>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+pct+'%"></div></div>'+
+        '<span class="amt">'+eur.format(amounts[i])+'</span></div>';
+    }).join("");
+
+    var eq=[
+      [Math.floor(c.annual/10), "pizze da 10 €, in un anno"],
+      [Math.floor(c.annual/3.5), "gelati da 3,50 €"],
+      [Math.floor(c.annual/250), "weekend fuori porta da 250 €"],
+      [num1.format(c.hours/8/5), "settimane di lavoro per pagarla"]
+    ];
+    $("equiv").innerHTML = eq.map(function(e){
+      return '<div class="eq"><div class="n">'+e[0]+'</div><div class="d">'+e[1]+'</div></div>';
+    }).join("");
+
+    var curr=[
+      ["🇮🇹", "€", 1, "euro · Italia ed Europa"],
+      ["🇺🇸", "$", 1.08, "dollari · Stati Uniti"],
+      ["🇬🇧", "£", 0.85, "sterline · Regno Unito"],
+      ["🇨🇭", "CHF", 0.94, "franchi · Svizzera"],
+      ["🇯🇵", "¥", 160, "yen · Giappone"],
+      ["🇨🇳", "¥", 7.8, "yuan · Cina"],
+      ["🇮🇳", "₹", 90, "rupie · India"],
+      ["🇧🇷", "R$", 6.0, "real · Brasile"],
+      ["🇨🇦", "$", 1.47, "dollari · Canada"],
+      ["🇦🇺", "$", 1.62, "dollari · Australia"],
+      ["🇰🇷", "₩", 1470, "won · Corea del Sud"],
+      ["🇲🇽", "$", 19.5, "pesos · Messico"],
+      ["🇵🇱", "zł", 4.3, "złoty · Polonia"],
+      ["🇸🇪", "kr", 11.2, "corone · Svezia"],
+      ["🇹🇷", "₺", 36, "lire · Turchia"],
+      ["🇦🇪", "د.إ", 4.0, "dirham · Emirati Arabi"],
+      ["🇿🇦", "R", 19.5, "rand · Sudafrica"],
+      ["🇦🇷", "$", 1050, "pesos · Argentina"]
+    ];
+    $("worldCurr").innerHTML = curr.map(function(x){
+      return '<div class="curr"><div class="flag" aria-hidden="true">'+x[0]+'</div>'+
+        '<div class="amt">'+x[1]+" "+num.format(c.annual*x[2])+'</div>'+
+        '<div class="d">'+x[3]+'</div></div>';
+    }).join("");
+    var countries=[
+      ["🇮🇹 Tu, in Italia", state.wage], ["🇨🇭 Svizzera", 28], ["🇩🇪 Germania", 18],
+      ["🇺🇸 Stati Uniti", 17], ["🇬🇧 Regno Unito", 16], ["🇫🇷 Francia", 15],
+      ["🇯🇵 Giappone", 12], ["🇪🇸 Spagna", 11], ["🇵🇱 Polonia", 8],
+      ["🇧🇷 Brasile", 5], ["🇮🇳 India", 3]
+    ];
+    var hMax = Math.max.apply(null, countries.map(function(x){return c.annual/x[1];}).concat([1]));
+    $("worldHours").innerHTML = countries.map(function(x){
+      var h=c.annual/x[1];
+      return '<div class="bar-row"><span class="lab">'+x[0]+'</span>'+
+        '<div class="bar-track"><div class="bar-fill" style="width:'+Math.max(1.5,h/hMax*100)+'%"></div></div>'+
+        '<span class="amt">'+num.format(h)+' ore</span></div>';
+    }).join("");
+    $("worldNote").textContent = "Ore di lavoro per pagare un anno di «"+state.name+"», "+
+      "con paghe orarie nette indicative convertite in euro (Svizzera ~28 €, Germania ~18 €, Stati Uniti ~17 €, Regno Unito ~16 €, Francia ~15 €, Giappone ~12 €, Spagna ~11 €, Polonia ~8 €, Brasile ~5 €, India ~3 €; la tua è quella che hai impostato sopra). "+
+      "Dove si guadagna meno, la stessa spesa costa più vita: è questo il potere d'acquisto.";
+
+    renderExplore(c);
+    renderSubs();
+  }
+
+  var cut = 0, factIndex = 0;
+  Array.prototype.forEach.call($("scenario").children,function(b){
+    b.addEventListener("click",function(){
+      cut=parseFloat(b.dataset.cut);
+      Array.prototype.forEach.call($("scenario").children,function(x){
+        x.setAttribute("aria-pressed", x===b ? "true":"false");
+      });
+      renderExplore(calc());
+    });
+  });
+  $("factBtn").addEventListener("click",function(){
+    factIndex++;
+    renderExplore(calc());
+  });
+
+  function esc(s){ return s.replace(/[&<>"']/g,function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+  function facts(c){
+    var vatYear=(state.price-state.price/(1+state.vat/100))*c.perYear;
+    var monthlyIncome=state.wage*160;
+    var list=[];
+    if(c.once){
+      list.push("Per comprarlo lavori <strong>"+num.format(state.price/state.wage)+" ore</strong>: è come regalare "+num1.format(state.price/state.wage/8)+" giornate intere in cambio di «"+esc(state.name)+"».");
+      list.push("Se aspettassi e lo trovassi al 20% in meno, terresti in tasca <strong>"+eur.format(state.price*0.2)+"</strong> senza rinunciare a nulla.");
+      list.push("Di questo prezzo, <strong>"+eur2.format(state.price-state.price/(1+state.vat/100))+"</strong> sono solo IVA al "+state.vat+"%.");
+      list.push("Se invece investissi la stessa cifra per 10 anni al 5% medio ipotetico, diventerebbe <strong>"+eur.format(c.invested10)+"</strong>.");
+    } else {
+      list.push("In un anno lo paghi <strong>"+num.format(c.perYear)+" volte</strong>. È la ripetizione, non il singolo prezzo, a fare la cifra finale.");
+      list.push("Solo di IVA, in un anno versi <strong>"+eur.format(vatYear)+"</strong>: quasi "+num1.format(vatYear/state.wage/8)+" giornate di lavoro per le tasse su questa spesa.");
+      list.push("È circa il <strong>"+num1.format(c.annual/(monthlyIncome*12)*100)+"%</strong> di tutto quello che guadagni in un anno (a "+eur2.format(state.wage)+" all'ora).");
+      list.push("Dimezzandola libereresti <strong>"+eur.format(c.annual/2)+" l'anno</strong> e "+num.format(c.hours/2)+" ore di lavoro: "+num1.format(c.hours/2/8)+" giornate intere.");
+      list.push("In 10 anni spendi <strong>"+eur.format(c.spend10)+"</strong>. Investendo la stessa cifra ogni anno al 5% medio ipotetico arriveresti a <strong>"+eur.format(c.invested10)+"</strong>.");
+      list.push("Con un anno di questa spesa compreresti <strong>"+Math.floor(c.annual/10)+" pizze</strong> oppure "+Math.floor(c.annual/250)+" weekend fuori porta.");
+    }
+    return list;
+  }
+
+  function renderExplore(c){
+    $("scenarioHint").textContent = c.once
+      ? "Prova: e se lo pagassi meno, aspettando un'offerta?"
+      : "Prova: piccoli tagli, grandi differenze.";
+    var out=$("scenarioOut");
+    if(cut===0){
+      out.innerHTML = c.once
+        ? "A prezzo pieno sono <strong>"+eur.format(state.price)+"</strong>, cioè "+num.format(state.price/state.wage)+" ore di lavoro. Tocca un taglio per vedere quanto risparmieresti."
+        : "Così com'è sono <strong>"+eur.format(c.annual)+" l'anno</strong> e "+num.format(c.hours)+" ore di lavoro. Tocca un taglio per vedere cosa cambia.";
+    } else if(c.once){
+      var saveOnce=state.price*cut;
+      out.innerHTML = "Pagandolo il "+Math.round(cut*100)+"% in meno risparmi <strong>"+eur.format(saveOnce)+"</strong> e ti tieni "+num1.format(saveOnce/state.wage)+" ore di lavoro in tasca.";
+    } else {
+      var save=c.annual*cut;
+      out.innerHTML = "Tagliando del "+Math.round(cut*100)+"% risparmi <strong>"+eur.format(save)+" l'anno</strong> ("+eur.format(save*10)+" in 10 anni) e liberi "+num.format(save/state.wage)+" ore di lavoro, cioè "+num1.format(save/state.wage/8)+" giornate.";
+    }
+    var list=facts(c);
+    $("factText").innerHTML=list[factIndex % list.length];
+  }
+
+  $("copyBtn").addEventListener("click",function(){
+    var c=calc(), v=verdict(c);
+    var text = "SCONTRINO DELLA MIA VITA\n"+state.name+" ("+eur2.format(state.price)+" "+FREQ_LABEL[state.freq]+")\n"+
+      "IVA inclusa "+state.vat+"%: "+eur2.format(state.price-state.price/(1+state.vat/100))+" ogni volta\n"+
+      "In un anno: "+eur.format(c.annual)+" = "+num.format(c.hours)+" ore di lavoro ("+num1.format(c.hours/8)+" giornate)\n"+
+      "In 10 anni: "+eur.format(c.spend10)+"\n"+v[0]+". "+v[1];
+    function done(){ $("copyNote").textContent="Copiato. Incollalo dove vuoi: in chat, nelle note, sul frigo."; }
+    function fallback(){
+      var ta=document.createElement("textarea"); ta.value=text; ta.style.position="fixed"; ta.style.opacity="0";
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ $("copyNote").textContent="Copia non riuscita su questo browser."; }
+      document.body.removeChild(ta);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    } else fallback();
+  });
+
+  var SUBS=[
+    {name:"Streaming video", note:"film e serie", price:13},
+    {name:"Musica", note:"abbonamento premium", price:11},
+    {name:"Cloud e foto", note:"spazio extra", price:3},
+    {name:"Palestra", note:"se ci vai davvero", price:40},
+    {name:"App fitness o meditazione", note:"quella di gennaio", price:10},
+    {name:"Giornale o riviste", note:"online", price:10},
+    {name:"Gaming", note:"pass mensile", price:15},
+    {name:"Consegne e spedizioni", note:"prime & simili", price:6},
+    {name:"Software e app pro", note:"editor, AI, utilità", price:12},
+    {name:"Altro abbonamento", note:"quello che hai dimenticato", price:9}
+  ];
+  var subOn = SUBS.map(function(){return false;});
+  var subList=$("subList");
+  SUBS.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="sub-item"; b.setAttribute("aria-pressed","false");
+    b.innerHTML='<span class="name">'+s.name+'<small>'+s.note+'</small></span>'+
+      '<span class="price">'+eur.format(s.price)+'/mese</span><span class="toggle" aria-hidden="true"></span>';
+    b.addEventListener("click",function(){
+      subOn[i]=!subOn[i];
+      b.setAttribute("aria-pressed", subOn[i]?"true":"false");
+      renderSubs();
+    });
+    subList.appendChild(b);
+  });
+  function renderSubs(){
+    var month=0,count=0;
+    SUBS.forEach(function(s,i){ if(subOn[i]){month+=s.price;count++;} });
+    $("subMonth").innerHTML = eur.format(month)+'<span> / mese</span>';
+    if(count===0){
+      $("subYear").textContent="Accendine qualcuno per vedere il totale.";
+      $("subHours").textContent="";
+      return;
+    }
+    var year=month*12;
+    $("subYear").textContent = count+(count===1?" abbonamento attivo":" abbonamenti attivi")+
+      ": "+eur.format(year)+" in un anno, "+eur.format(year*10)+" in dieci anni senza mai accorgertene.";
+    $("subHours").textContent = "Al tuo ritmo di "+eur2.format(state.wage)+" all'ora sono "+
+      num.format(year/state.wage)+" ore di lavoro l'anno. Quale di questi non apri da un mese?";
+  }
+
+  $("summaryBar").addEventListener("click",function(){
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    $("receipt").scrollIntoView({behavior: reduce ? "auto" : "smooth", block:"start"});
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
