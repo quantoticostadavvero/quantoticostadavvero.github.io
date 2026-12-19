@@ -4,7 +4,22 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<meta name="description" content="Piccole spese e abbonamenti: scopri quanto ti costano davvero in un anno e in ore di lavoro." />
+<link rel="canonical" href="https://quantoticostadavvero.github.io/" />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:site_name" content="Quanto Ti Costa Davvero" />
+<meta property="og:title" content="Quanto Ti Costa Davvero" />
+<meta property="og:description" content="Piccole spese e abbonamenti: scopri quanto ti costano davvero in un anno e in ore di lavoro." />
+<meta property="og:url" content="https://quantoticostadavvero.github.io/" />
+<meta property="og:image" content="https://quantoticostadavvero.github.io/logo-qted.webp" />
+<meta property="og:image:alt" content="Logo QT€D di Quanto Ti Costa Davvero" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Quanto Ti Costa Davvero" />
+<meta name="twitter:description" content="Piccole spese e abbonamenti: scopri quanto ti costano davvero in un anno e in ore di lavoro." />
+<meta name="twitter:image" content="https://quantoticostadavvero.github.io/logo-qted.webp" />
+<meta name="twitter:image:alt" content="Logo QT€D di Quanto Ti Costa Davvero" />
+<link rel="icon" type="image/webp" href="https://quantoticostadavvero.github.io/logo-qted.webp" />
 <title>Quanto Ti Costa Davvero</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -769,7 +784,7 @@
     var text = "SCONTRINO DELLA MIA VITA\n"+state.name+" ("+eur2.format(state.price)+" "+FREQ_LABEL[state.freq]+")\n"+
       "IVA inclusa "+state.vat+"%: "+eur2.format(state.price-state.price/(1+state.vat/100))+" ogni volta\n"+
       "In un anno: "+eur.format(c.annual)+" = "+num.format(c.hours)+" ore di lavoro ("+num1.format(c.hours/8)+" giornate)\n"+
-      "In 10 anni: "+eur.format(c.spend10)+"\n"+v[0]+". "+v[1];
+      "In 10 anni: "+eur.format(c.spend10)+"\n"+v[0]+". "+v[1]+"\nhttps://quantoticostadavvero.github.io/";
     copyToClipboard(text,function(){
       $("copyNote").textContent="Copiato. Incollalo dove vuoi: in chat, nelle note, sul frigo.";
     });
